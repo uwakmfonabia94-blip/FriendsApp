@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#050505" />
+  <meta name="description" content="FriendsApp — The premium text-social platform. Connect, buzz, and disappear." />
+  <!-- ✅ FIX: Replaced deprecated apple-mobile-web-app-capable with standard -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="FriendsApp" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="https://i.ibb.co/0yJxhQmF/6fa2d7f2-93e0-4437-b686-4090a0f5ad0e.jpg" type="image/jpeg" />
+  <link rel="apple-touch-icon" href="https://i.ibb.co/0yJxhQmF/6fa2d7f2-93e0-4437-b686-4090a0f5ad0e.jpg" />
+  <title>FriendsApp</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <!-- ✅ FIX: Use unpkg.com/lucide@latest — stable, no 404, always latest -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- ========== TOAST CONTAINER ========== -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- ========== OFFLINE BANNER ========== -->
+  <div id="offline-banner" class="offline-banner hidden">
+    <i data-lucide="wifi-off"></i>
+    <span>Offline Mode — Showing cached posts</span>
+  </div>
+
+  <!-- ========== PWA INSTALL BANNER ========== -->
+  <div id="pwa-banner" class="pwa-banner hidden">
+    <div class="pwa-banner__content">
+      <img src="https://i.ibb.co/0yJxhQmF/6fa2d7f2-93e0-4437-b686-4090a0f5ad0e.jpg" alt="FriendsApp" class="pwa-banner__icon" />
+      <div class="pwa-banner__text">
+        <span class="pwa-banner__title">Install FriendsApp</span>
+        <span class="pwa-banner__sub">Add to home screen for the full experience</span>
+      </div>
+    </div>
+    <div class="pwa-banner__actions">
+      <button id="pwa-install-btn" class="btn btn--accent">Install</button>
+      <button id="pwa-dismiss-btn" class="btn btn--ghost">Later</button>
+    </div>
+  </div>
+
+  <!-- ========== AUTH SCREEN ========== -->
+  <div id="screen-auth" class="screen screen--auth active">
+    <div class="auth__bg">
+      <div class="auth__orb auth__orb--1"></div>
+      <div class="auth__orb auth__orb--2"></div>
+      <div class="auth__grid"></div>
+    </div>
+    <div class="auth__container">
+      <div class="auth__brand">
+        <img src="https://i.ibb.co/0yJxhQmF/6fa2d7f2-93e0-4437-b686-4090a0f5ad0e.jpg" alt="FriendsApp" class="auth__brand-logo" />
+        <h1 class="auth__brand-name">FriendsApp</h1>
+        <p class="auth__brand-tagline">Connections that matter. Moments that disappear.</p>
+      </div>
+
+      <!-- Login Form -->
+      <div id="form-login" class="auth__form">
+        <h2 class="auth__form-title">Welcome back</h2>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <div class="input-wrapper">
+            <i data-lucide="mail" class="input-icon"></i>
+            <input type="email" id="login-email" class="form-input" placeholder="you@example.com" autocomplete="email" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="input-wrapper">
+            <i data-lucide="lock" class="input-icon"></i>
+            <input type="password" id="login-password" class="form-input" placeholder="••••••••" autocomplete="current-password" />
+            <button type="button" class="input-toggle-vis" data-target="login-password">
+              <i data-lucide="eye" class="toggle-eye-icon"></i>
+            </button>
+          </div>
+        </div>
+        <button id="btn-login" class="btn btn--primary btn--full">
+          <span class="btn-text">Sign In</span>
+          <span class="btn-loader hidden"><i data-lucide="loader-2" class="spin"></i></span>
+        </button>
+        <p class="auth__switch">New here? <button class="link-btn" id="go-register">Create account</button></p>
+      </div>
+
+      <!-- Register Form -->
+      <div id="form-register" class="auth__form hidden">
+        <h2 class="auth__form-title">Join FriendsApp</h2>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <div class="input-wrapper">
+            <i data-lucide="mail" class="input-icon"></i>
+            <input type="email" id="reg-email" class="form-input" placeholder="you@example.com" autocomplete="email" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="input-wrapper">
+            <i data-lucide="lock" class="input-icon"></i>
+            <input type="password" id="reg-password" class="form-input" placeholder="Min. 8 characters" autocomplete="new-password" />
+            <button type="button" class="input-toggle-vis" data-target="reg-password">
+              <i data-lucide="eye" class="toggle-eye-icon"></i>
+            </button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Confirm Password</label>
+          <div class="input-wrapper">
+            <i data-lucide="lock" class="input-icon"></i>
+            <input type="password" id="reg-confirm" class="form-input" placeholder="Repeat password" autocomplete="new-password" />
+            <button type="button" class="input-toggle-vis" data-target="reg-confirm">
+              <i data-lucide="eye" class="toggle-eye-icon"></i>
+            </button>
+          </div>
+        </div>
+        <button id="btn-register" class="btn btn--primary btn--full">
+          <span class="btn-text">Create Account</span>
+          <span class="btn-loader hidden"><i data-lucide="loader-2" class="spin"></i></span>
+        </button>
+        <p class="auth__switch">Already a member? <button class="link-btn" id="go-login">Sign in</button></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== TERMS MODAL ========== -->
+  <div id="screen-terms" class="screen screen--modal hidden">
+    <div class="modal">
+      <div class="modal__header">
+        <h2 class="modal__title">Terms of Service</h2>
+        <p class="modal__subtitle">Please read and scroll to accept</p>
+      </div>
+      <div class="modal__scroll-area" id="terms-scroll">
+        <div class="terms-content">
+          <h3>1. Acceptance of Terms</h3>
+          <p>By accessing or using FriendsApp ("the Service"), you agree to be bound by these Terms of Service ("Terms"). If you do not agree to these Terms, do not use the Service. These Terms apply to all visitors, users, and others who access or use the Service.</p>
+          <h3>2. Description of Service</h3>
+          <p>FriendsApp is a text-based ephemeral social platform where content disappears after 24 hours. Users can post "Buzz" updates, engage with friends, and participate in a gamified social experience. The Service is provided "as-is" without warranties of any kind.</p>
+          <h3>3. User Accounts</h3>
+          <p>You must be at least 13 years old to use FriendsApp. You are responsible for maintaining the confidentiality of your account and password and for restricting access to your device. You agree to accept responsibility for all activities that occur under your account.</p>
+          <h3>4. User Content</h3>
+          <p>You retain ownership of any content you submit, post, or display ("User Content"). By submitting User Content, you grant FriendsApp a worldwide, non-exclusive, royalty-free license to use, reproduce, modify, and distribute your content in connection with the Service. You represent that you have the rights to grant this license.</p>
+          <h3>5. Prohibited Activities</h3>
+          <p>You agree not to: (a) post unlawful, harmful, threatening, abusive, harassing, defamatory, or otherwise objectionable content; (b) impersonate others or misrepresent your affiliation; (c) spam or send unsolicited messages; (d) attempt to gain unauthorized access to any portion of the Service; (e) engage in any activity that interferes with or disrupts the Service.</p>
+          <h3>6. Ephemeral Content Policy</h3>
+          <p>All posts and chat messages on FriendsApp are designed to disappear after 24 hours as part of the core product experience. FriendsApp does not guarantee permanent storage of any content. Users should not rely on FriendsApp for long-term storage of important information.</p>
+          <h3>7. Privacy Policy</h3>
+          <p>Your use of FriendsApp is also governed by our Privacy Policy, which is incorporated into these Terms by reference. We collect and use personal information as described in the Privacy Policy, including data about your social interactions, device information, and usage patterns to improve the Service.</p>
+          <h3>8. Gamification & Points</h3>
+          <p>FriendsApp operates a points and badge system for gamification purposes. Points and badges have no monetary value and cannot be transferred, traded, or redeemed for cash or other compensation. FriendsApp reserves the right to modify, suspend, or terminate the gamification system at any time.</p>
+          <h3>9. Intellectual Property</h3>
+          <p>The Service and its original content (excluding User Content), features, and functionality are and will remain the exclusive property of FriendsApp and its licensors. The Service is protected by copyright, trademark, and other laws. Our trademarks may not be used in connection with any product or service without prior written consent.</p>
+          <h3>10. Limitation of Liability</h3>
+          <p>In no event shall FriendsApp, its directors, employees, partners, agents, suppliers, or affiliates, be liable for any indirect, incidental, special, consequential, or punitive damages, including without limitation, loss of profits, data, use, goodwill, or other intangible losses, resulting from your access to or use of (or inability to access or use) the Service.</p>
+          <h3>11. Termination</h3>
+          <p>We may terminate or suspend your account immediately, without prior notice or liability, for any reason whatsoever, including without limitation if you breach these Terms. Upon termination, your right to use the Service will immediately cease. All provisions which by their nature should survive termination shall survive, including ownership provisions, warranty disclaimers, indemnity, and limitations of liability.</p>
+          <h3>12. Changes to Terms</h3>
+          <p>We reserve the right to modify these Terms at any time. We will provide notice of significant changes by updating the date at the top of these Terms or by other means. Your continued use of the Service after changes constitutes your acceptance of the new Terms.</p>
+          <h3>13. Contact Information</h3>
+          <p>For support or legal inquiries, please contact the FriendsApp team via WhatsApp at +234 903 874 5661 or through the in-app support system. We aim to respond to all inquiries within 48 business hours.</p>
+          <div class="terms-end-marker" id="terms-end"></div>
+        </div>
+      </div>
+      <div class="modal__footer">
+        <div class="terms-scroll-hint" id="terms-scroll-hint">
+          <i data-lucide="arrow-down" class="bounce-down"></i>
+          <span>Scroll to the bottom to accept</span>
+        </div>
+        <button id="btn-accept-terms" class="btn btn--primary btn--full" disabled>
+          Accept & Continue
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== ONBOARDING SCREEN ========== -->
+  <div id="screen-onboarding" class="screen screen--onboarding hidden">
+    <div class="onboarding__container">
+      <div class="onboarding__header">
+        <div class="onboarding__progress">
+          <div class="progress-bar"><div class="progress-fill" id="onboard-progress"></div></div>
+          <span class="progress-label" id="onboard-step-label">Step 1 of 3</span>
+        </div>
+        <h2 class="onboarding__title" id="onboard-title">Complete Your Profile</h2>
+        <p class="onboarding__sub" id="onboard-sub">Let people know who you are</p>
+      </div>
+
+      <!-- Step 1: Basic Info -->
+      <div class="onboard-step" id="onboard-step-1">
+        <div class="avatar-upload-section">
+          <div class="avatar-upload" id="avatar-upload-trigger">
+            <div class="avatar-preview" id="avatar-preview">
+              <i data-lucide="user" class="avatar-placeholder-icon"></i>
+            </div>
+            <div class="avatar-upload-overlay">
+              <i data-lucide="camera"></i>
+              <span>Upload Photo</span>
+            </div>
+          </div>
+          <input type="file" id="avatar-file-input" accept="image/*" class="hidden" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Display Name *</label>
+          <div class="input-wrapper">
+            <i data-lucide="user" class="input-icon"></i>
+            <input type="text" id="ob-name" class="form-input" placeholder="Your name" maxlength="50" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Age *</label>
+            <div class="input-wrapper">
+              <i data-lucide="calendar" class="input-icon"></i>
+              <input type="number" id="ob-age" class="form-input" placeholder="18" min="13" max="120" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Gender</label>
+            <div class="input-wrapper">
+              <i data-lucide="users" class="input-icon"></i>
+              <select id="ob-gender" class="form-input form-select">
+                <option value="">Select</option>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+                <option value="nonbinary">Non-binary</option>
+                <option value="other">Other</option>
+                <option value="prefer_not">Prefer not to say</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Status / Bio</label>
+          <textarea id="ob-status" class="form-input form-textarea" placeholder="What's on your mind? (max 150 chars)" maxlength="150" rows="3"></textarea>
+          <span class="char-count"><span id="status-char-count">0</span>/150</span>
+        </div>
+      </div>
+
+      <!-- Step 2: Social Handles -->
+      <div class="onboard-step hidden" id="onboard-step-2">
+        <p class="step-intro">Connect your other social accounts so friends can find you everywhere.</p>
+        <div class="social-handles-grid">
+          <div class="form-group">
+            <label class="form-label"><i data-lucide="facebook" class="social-label-icon"></i> Facebook</label>
+            <div class="input-wrapper">
+              <span class="input-prefix">fb.com/</span>
+              <input type="text" id="ob-facebook" class="form-input has-prefix" placeholder="username" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label"><i data-lucide="instagram" class="social-label-icon"></i> Instagram</label>
+            <div class="input-wrapper">
+              <span class="input-prefix">@</span>
+              <input type="text" id="ob-instagram" class="form-input has-prefix" placeholder="username" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label"><i data-lucide="music" class="social-label-icon"></i> TikTok</label>
+            <div class="input-wrapper">
+              <span class="input-prefix">@</span>
+              <input type="text" id="ob-tiktok" class="form-input has-prefix" placeholder="username" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label"><i data-lucide="youtube" class="social-label-icon"></i> YouTube</label>
+            <div class="input-wrapper">
+              <span class="input-prefix">@</span>
+              <input type="text" id="ob-youtube" class="form-input has-prefix" placeholder="channel" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label"><i data-lucide="twitter" class="social-label-icon"></i> X (Twitter)</label>
+            <div class="input-wrapper">
+              <span class="input-prefix">@</span>
+              <input type="text" id="ob-twitter" class="form-input has-prefix" placeholder="handle" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label"><i data-lucide="ghost" class="social-label-icon"></i> Snapchat</label>
+            <div class="input-wrapper">
+              <span class="input-prefix">~</span>
+              <input type="text" id="ob-snapchat" class="form-input has-prefix" placeholder="username" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3: All done -->
+      <div class="onboard-step hidden" id="onboard-step-3">
+        <div class="onboard-done">
+          <div class="onboard-done__icon">
+            <i data-lucide="zap"></i>
+          </div>
+          <h3>You're all set!</h3>
+          <p>Your profile is ready. Start buzzing, connect with friends, and earn your first badges.</p>
+          <div class="badge-preview">
+            <div class="badge badge--newcomer">
+              <i data-lucide="star"></i>
+              <span>Newcomer</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="onboarding__actions">
+        <button id="onboard-back" class="btn btn--ghost hidden">Back</button>
+        <button id="onboard-next" class="btn btn--primary">
+          <span class="btn-text">Continue</span>
+          <span class="btn-loader hidden"><i data-lucide="loader-2" class="spin"></i></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== MAIN APP ========== -->
+  <div id="screen-app" class="screen screen--app hidden">
+
+    <!-- TOP NAVBAR -->
+    <header class="topbar" id="topbar">
+      <div class="topbar__left">
+        <img src="https://i.ibb.co/0yJxhQmF/6fa2d7f2-93e0-4437-b686-4090a0f5ad0e.jpg" alt="FriendsApp" class="topbar__logo" />
+        <span class="topbar__wordmark">FriendsApp</span>
+      </div>
+      <div class="topbar__right">
+        <button class="topbar__btn" id="notif-btn" title="Notifications">
+          <i data-lucide="bell"></i>
+          <span class="notif-badge hidden" id="notif-badge">0</span>
+        </button>
+        <button class="topbar__btn" id="search-btn" title="Search">
+          <i data-lucide="search"></i>
+        </button>
+        <div class="topbar__avatar" id="topbar-avatar-btn">
+          <div class="avatar avatar--sm" id="topbar-avatar">
+            <i data-lucide="user"></i>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- NOTIFICATIONS PANEL -->
+    <div class="notif-panel hidden" id="notif-panel">
+      <div class="notif-panel__header">
+        <span>Notifications</span>
+        <button id="mark-all-read" class="link-btn">Mark all read</button>
+      </div>
+      <div class="notif-panel__list" id="notif-list">
+        <div class="empty-state">
+          <i data-lucide="bell-off"></i>
+          <p>No notifications yet</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEARCH OVERLAY -->
+    <div class="search-overlay hidden" id="search-overlay">
+      <div class="search-bar">
+        <i data-lucide="search" class="search-icon"></i>
+        <input type="text" id="search-input" class="search-input" placeholder="Search users..." />
+        <button id="search-close" class="search-close"><i data-lucide="x"></i></button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="empty-state">
+          <i data-lucide="users"></i>
+          <p>Find your friends</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="main-content" id="main-content">
+
+      <!-- ===== FEED TAB ===== -->
+      <section class="tab-pane active" id="tab-feed" data-tab="feed">
+        <div class="feed__compose">
+          <div class="compose-card">
+            <div class="compose-avatar" id="compose-avatar">
+              <i data-lucide="user"></i>
+            </div>
+            <button class="compose-trigger" id="compose-trigger">
+              What's buzzing? <span class="compose-hint">Vanishes in 24h</span>
+            </button>
+          </div>
+        </div>
+        <div class="feed__list" id="feed-list">
+          <div class="feed-loader">
+            <i data-lucide="loader-2" class="spin"></i>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== FRIENDS TAB ===== -->
+      <section class="tab-pane hidden" id="tab-friends" data-tab="friends">
+        <div class="friends-sections">
+          <div class="section-card">
+            <div class="section-card__header">
+              <i data-lucide="user-plus"></i>
+              <h3>Friend Requests</h3>
+              <span class="count-chip" id="requests-count">0</span>
+            </div>
+            <div id="friend-requests-list" class="friend-list">
+              <div class="empty-state small">
+                <i data-lucide="inbox"></i>
+                <p>No pending requests</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-card">
+            <div class="section-card__header">
+              <i data-lucide="sparkles"></i>
+              <h3>Suggested Friends</h3>
+            </div>
+            <div id="suggested-friends-list" class="friend-list">
+              <div class="feed-loader"><i data-lucide="loader-2" class="spin"></i></div>
+            </div>
+          </div>
+
+          <div class="section-card">
+            <div class="section-card__header">
+              <i data-lucide="users"></i>
+              <h3>My Friends</h3>
+              <span class="count-chip" id="friends-count">0</span>
+            </div>
+            <div id="my-friends-list" class="friend-list">
+              <div class="empty-state small">
+                <i data-lucide="users"></i>
+                <p>No friends yet. Start connecting!</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== CHAT TAB ===== -->
+      <section class="tab-pane hidden" id="tab-chat" data-tab="chat">
+        <div class="chat-container">
+          <div class="chat-header">
+            <div class="chat-header__info">
+              <div class="live-dot"></div>
+              <span class="chat-room-name">Public Buzz Room</span>
+            </div>
+            <div class="chat-header__meta">
+              <i data-lucide="clock"></i>
+              <span>Messages vanish in 24h</span>
+            </div>
+          </div>
+          <div class="chat-messages" id="chat-messages">
+            <div class="feed-loader"><i data-lucide="loader-2" class="spin"></i></div>
+          </div>
+          <div class="chat-input-area">
+            <div class="chat-compose">
+              <input type="text" id="chat-input" class="chat-text-input" placeholder="Say something..." maxlength="500" />
+              <button id="chat-send-btn" class="chat-send-btn">
+                <i data-lucide="send"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== LEADERBOARD TAB ===== -->
+      <section class="tab-pane hidden" id="tab-leaderboard" data-tab="leaderboard">
+        <div class="leaderboard-container">
+          <div class="leaderboard-header">
+            <h2>Trending Users</h2>
+            <p>Top buzz-makers in the last 24 hours</p>
+            <div class="leaderboard-refresh">
+              <i data-lucide="refresh-cw"></i>
+              <span>Updates every 5 min</span>
+            </div>
+          </div>
+          <div class="leaderboard-podium" id="leaderboard-podium"></div>
+          <div class="leaderboard-list" id="leaderboard-list">
+            <div class="feed-loader"><i data-lucide="loader-2" class="spin"></i></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== PROFILE TAB ===== -->
+      <section class="tab-pane hidden" id="tab-profile" data-tab="profile">
+        <div class="profile-container">
+          <div class="profile-hero">
+            <div class="profile-cover"></div>
+            <div class="profile-avatar-wrap">
+              <div class="avatar avatar--lg" id="profile-avatar">
+                <i data-lucide="user"></i>
+              </div>
+              <button class="avatar-edit-btn" id="profile-avatar-edit">
+                <i data-lucide="camera"></i>
+                <input type="file" id="profile-avatar-input" accept="image/*" class="hidden" />
+              </button>
+            </div>
+          </div>
+          <div class="profile-info">
+            <h2 class="profile-name" id="profile-name">Loading...</h2>
+            <p class="profile-status" id="profile-status"></p>
+            <div class="profile-meta" id="profile-meta"></div>
+            <div class="profile-stats">
+              <div class="stat-item">
+                <span class="stat-value" id="stat-posts">0</span>
+                <span class="stat-label">Buzzes</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-value" id="stat-friends">0</span>
+                <span class="stat-label">Friends</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-value" id="stat-points">0</span>
+                <span class="stat-label">Points</span>
+              </div>
+            </div>
+            <div class="profile-badges" id="profile-badges"></div>
+            <div class="profile-socials" id="profile-socials"></div>
+          </div>
+
+          <div class="profile-edit-section">
+            <button class="btn btn--secondary btn--full" id="edit-profile-btn">
+              <i data-lucide="edit-2"></i> Edit Profile
+            </button>
+          </div>
+
+          <div class="profile-actions-secondary">
+            <a href="https://wa.me/2349038745661" target="_blank" class="support-link">
+              <i data-lucide="message-circle"></i>
+              <span>Contact Support</span>
+            </a>
+            <button class="btn btn--danger" id="btn-logout">
+              <i data-lucide="log-out"></i> Sign Out
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- BOTTOM NAV -->
+    <nav class="bottomnav" id="bottomnav">
+      <button class="bottomnav__item active" data-tab="feed">
+        <i data-lucide="zap"></i>
+        <span>Buzz</span>
+      </button>
+      <button class="bottomnav__item" data-tab="friends">
+        <i data-lucide="users"></i>
+        <span>Friends</span>
+        <span class="nav-badge hidden" id="nav-requests-badge">0</span>
+      </button>
+      <button class="bottomnav__item" data-tab="chat">
+        <i data-lucide="message-square"></i>
+        <span>Chat</span>
+      </button>
+      <button class="bottomnav__item" data-tab="leaderboard">
+        <i data-lucide="trending-up"></i>
+        <span>Trending</span>
+      </button>
+      <button class="bottomnav__item" data-tab="profile">
+        <i data-lucide="user"></i>
+        <span>Profile</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <!-- ========== COMPOSE MODAL ========== -->
+  <div class="compose-modal hidden" id="compose-modal">
+    <div class="compose-modal__overlay" id="compose-modal-overlay"></div>
+    <div class="compose-modal__sheet">
+      <div class="compose-modal__handle"></div>
+      <div class="compose-modal__header">
+        <button class="link-btn" id="compose-cancel">Cancel</button>
+        <h3>New Buzz</h3>
+        <button class="btn btn--accent btn--sm" id="compose-submit">
+          <span class="btn-text">Buzz</span>
+          <span class="btn-loader hidden"><i data-lucide="loader-2" class="spin"></i></span>
+        </button>
+      </div>
+      <div class="compose-modal__body">
+        <div class="compose-user">
+          <div class="avatar avatar--sm" id="compose-modal-avatar">
+            <i data-lucide="user"></i>
+          </div>
+          <div class="compose-user__info">
+            <span class="compose-user__name" id="compose-user-name">You</span>
+            <span class="compose-user__sub"><i data-lucide="clock" class="inline-icon"></i> Vanishes in 24h</span>
+          </div>
+        </div>
+        <textarea id="compose-text" class="compose-textarea" placeholder="What's buzzing in your world?" maxlength="500" rows="5"></textarea>
+        <div class="compose-footer">
+          <span class="char-count"><span id="compose-char-count">0</span>/500</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== EDIT PROFILE MODAL ========== -->
+  <div class="compose-modal hidden" id="edit-profile-modal">
+    <div class="compose-modal__overlay" id="edit-profile-overlay"></div>
+    <div class="compose-modal__sheet compose-modal__sheet--tall">
+      <div class="compose-modal__handle"></div>
+      <div class="compose-modal__header">
+        <button class="link-btn" id="edit-profile-cancel">Cancel</button>
+        <h3>Edit Profile</h3>
+        <button class="btn btn--accent btn--sm" id="edit-profile-save">
+          <span class="btn-text">Save</span>
+          <span class="btn-loader hidden"><i data-lucide="loader-2" class="spin"></i></span>
+        </button>
+      </div>
+      <div class="compose-modal__body compose-modal__body--scroll">
+        <div class="form-group">
+          <label class="form-label">Display Name</label>
+          <div class="input-wrapper">
+            <i data-lucide="user" class="input-icon"></i>
+            <input type="text" id="edit-name" class="form-input" maxlength="50" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Status / Bio</label>
+          <textarea id="edit-status" class="form-input form-textarea" maxlength="150" rows="3"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Age</label>
+            <input type="number" id="edit-age" class="form-input" min="13" max="120" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Gender</label>
+            <select id="edit-gender" class="form-input form-select">
+              <option value="">Select</option>
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+              <option value="nonbinary">Non-binary</option>
+              <option value="other">Other</option>
+              <option value="prefer_not">Prefer not to say</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label"><i data-lucide="facebook" class="social-label-icon"></i> Facebook</label>
+          <div class="input-wrapper">
+            <span class="input-prefix">fb.com/</span>
+            <input type="text" id="edit-facebook" class="form-input has-prefix" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label"><i data-lucide="instagram" class="social-label-icon"></i> Instagram</label>
+          <div class="input-wrapper">
+            <span class="input-prefix">@</span>
+            <input type="text" id="edit-instagram" class="form-input has-prefix" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label"><i data-lucide="music" class="social-label-icon"></i> TikTok</label>
+          <div class="input-wrapper">
+            <span class="input-prefix">@</span>
+            <input type="text" id="edit-tiktok" class="form-input has-prefix" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label"><i data-lucide="youtube" class="social-label-icon"></i> YouTube</label>
+          <div class="input-wrapper">
+            <span class="input-prefix">@</span>
+            <input type="text" id="edit-youtube" class="form-input has-prefix" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label"><i data-lucide="twitter" class="social-label-icon"></i> X / Twitter</label>
+          <div class="input-wrapper">
+            <span class="input-prefix">@</span>
+            <input type="text" id="edit-twitter" class="form-input has-prefix" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label"><i data-lucide="ghost" class="social-label-icon"></i> Snapchat</label>
+          <div class="input-wrapper">
+            <span class="input-prefix">~</span>
+            <input type="text" id="edit-snapchat" class="form-input has-prefix" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js" type="module"></script>
+</body>
+</html>

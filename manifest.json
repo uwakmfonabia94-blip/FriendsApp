@@ -1,0 +1,46 @@
+{
+  "name": "FriendsApp",
+  "short_name": "FriendsApp",
+  "description": "The premium text-social platform. Connect, buzz, and disappear.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#050505",
+  "theme_color": "#050505",
+  "orientation": "portrait-primary",
+  "scope": "/",
+  "lang": "en",
+  "categories": ["social", "communication"],
+  "icons": [
+    {
+      "src": "https://i.ibb.co/0yJxhQmF/6fa2d7f2-93e0-4437-b686-4090a0f5ad0e.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "https://i.ibb.co/0yJxhQmF/6fa2d7f2-93e0-4437-b686-4090a0f5ad0e.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "New Buzz",
+      "short_name": "Buzz",
+      "description": "Post a new buzz",
+      "url": "/?action=compose",
+      "icons": [{ "src": "https://i.ibb.co/0yJxhQmF/6fa2d7f2-93e0-4437-b686-4090a0f5ad0e.jpg", "sizes": "96x96" }]
+    },
+    {
+      "name": "Public Chat",
+      "short_name": "Chat",
+      "description": "Open the public buzz room",
+      "url": "/?tab=chat",
+      "icons": [{ "src": "https://i.ibb.co/0yJxhQmF/6fa2d7f2-93e0-4437-b686-4090a0f5ad0e.jpg", "sizes": "96x96" }]
+    }
+  ],
+  "prefer_related_applications": false,
+  "related_applications": []
+}
